@@ -105,12 +105,8 @@ class RRFRetrievalService:
 
         logger.debug(f"RRF Search started with {len(queries)} query variants")
 
-        query_embeddings = []
-        for q in queries:
-            q_emb = self.embedding_func([q])[0]
-            if hasattr(q_emb, 'tolist'):
-                q_emb = q_emb.tolist()
-            query_embeddings.append(q_emb)
+        embeddings = self.embedding_func(queries)
+        query_embeddings = [row.tolist() if hasattr(row, "tolist") else row for row in embeddings]
 
         # Sequential — both retrievers share one async session (no concurrent ops).
         all_results: list = []
